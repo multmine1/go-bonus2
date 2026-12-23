@@ -1,8 +1,9 @@
 package repository
 
 import (
-	"example.com/delivery/service"
 	"fmt"
+
+	"example.com/delivery/service"
 )
 
 type Memory struct {

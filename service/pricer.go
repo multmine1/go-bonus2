@@ -73,18 +73,18 @@ var (
 	_ DeliveryPricer = Express{}
 )
 
-func (b BaseTariff) cost(g, km int, perKG int64) (int64, error) {
-	if err := b.validate(g, km); err != nil {
+func (b BaseTariff) cost(weightGrams, distanceKM int, perKG int64) (int64, error) {
+	if err := b.validate(weightGrams, distanceKM); err != nil {
 		return 0, err
 	}
 	if b.BasePriceKopecks < 0 || b.PerKMKopecks < 0 || perKG < 0 {
 		return 0, ErrInvalidTariff
 	}
-	if b.PerKMKopecks > (math.MaxInt64-b.BasePriceKopecks)/int64(km) {
+	if b.PerKMKopecks > (math.MaxInt64-b.BasePriceKopecks)/int64(distanceKM) {
 		return 0, ErrPriceOverflow
 	}
-	subtotal := b.BasePriceKopecks + b.PerKMKopecks*int64(km)
-	kg := billableKilograms(g)
+	subtotal := b.BasePriceKopecks + b.PerKMKopecks*int64(distanceKM)
+	kg := billableKilograms(weightGrams)
 	if perKG > (math.MaxInt64-subtotal)/kg {
 		return 0, ErrPriceOverflow
 	}
